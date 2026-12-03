@@ -1,0 +1,89 @@
+"""Step 3 — Run the systems on a split and save every decision.
+
+Examples
+  python src/run_systems.py --split dev --sample 300 --mock     # free pipeline test, no API calls
+  python src/run_systems.py --split dev --sample 300            # tune prompts on 2025 data
+  python src/run_systems.py --split redteam                     # vague, client-style tickets
+  python src/run_systems.py --split test --final                # ONE final run on locked 2026 data
+
+Output: results/<split>_<system>.csv  (one row per ticket per system)
+"""
+import argparse
+import datetime
+import json
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+import pandas as pd
+
+from agent import build_system_prompt, triage
+from baselines import KeywordRules, plain_llm
+from config import MAX_WORKERS, PROCESSED, REDTEAM, RESULTS
+from retrieval import PastTickets
+
+
+def load_split(args):
+    if args.split == "dev":
+        df = pd.read_csv(PROCESSED / "dev.csv")
+    elif args.split == "redteam":
+        df = pd.read_csv(REDTEAM / "redteam_tickets.csv")
+        df["bounced"] = df.expected_action != "confirm"
+    else:
+        if not args.final:
+            sys.exit("The test set is LOCKED. Run it once, at the end, with --final.")
+        lock = RESULTS / "TEST_LOCK.txt"
+        if lock.exists() and not args.rerun:
+            sys.exit(f"Test set already run ({lock.read_text().strip()}). Re-running after looking at "
+                     "results is test-set tuning. If you must, add --rerun and disclose it in the deck.")
+        RESULTS.mkdir(exist_ok=True)
+        lock.write_text(f"final test run at {datetime.datetime.now():%Y-%m-%d %H:%M}\n")
+        df = pd.read_csv(PROCESSED / "test.csv")
+    df["first_comment"] = df.first_comment.fillna("")
+    if args.sample and args.sample < len(df):
+        # stratified: same bounce rate as the full split
+        parts = [g.sample(round(args.sample * len(g) / len(df)), random_state=args.seed)
+                 for _, g in df.groupby("bounced")]
+        df = pd.concat(parts)
+    return df.reset_index(drop=True)
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--split", choices=["dev", "test", "redteam"], required=True)
+    p.add_argument("--systems", default="keyword,plain,agent")
+    p.add_argument("--sample", type=int, default=0, help="random stratified subset size (0 = all)")
+    p.add_argument("--seed", type=int, default=42, help="change for a fresh dev sample")
+    p.add_argument("--mock", action="store_true", help="no API calls; fake LLM answers")
+    p.add_argument("--final", action="store_true")
+    p.add_argument("--rerun", action="store_true")
+    args = p.parse_args()
+
+    dev = pd.read_csv(PROCESSED / "dev.csv")
+    dev["first_comment"] = dev.first_comment.fillna("")
+    scopes = json.loads((PROCESSED / "scopes.json").read_text())
+    team_names = sorted(scopes)
+    df = load_split(args)
+    print(f"{args.split}: {len(df)} tickets, {df.bounced.sum()} bounces")
+
+    past = PastTickets(dev)
+    rules = KeywordRules(dev)
+    system_prompt = build_system_prompt(scopes)
+    runners = {
+        "keyword": lambda r: rules.review(r),
+        "plain": lambda r: plain_llm(r, team_names, mock=args.mock),
+        "agent": lambda r: triage(r, past, scopes, system_prompt, mock=args.mock),
+    }
+    RESULTS.mkdir(exist_ok=True)
+    for name in args.systems.split(","):
+        rows = df.to_dict("records")
+        with ThreadPoolExecutor(MAX_WORKERS if name != "keyword" else 1) as pool:
+            outs = list(pool.map(runners[name], rows))
+        res = pd.concat([df.reset_index(drop=True), pd.DataFrame(outs)], axis=1)
+        path = RESULTS / f"{args.split}_{name}.csv"
+        res.to_csv(path, index=False)
+        print(f"  {name:8s} -> {path.name}  ({(res.action != 'confirm').mean():.1%} flagged)")
+    print("Next: python src/evaluate.py --split", args.split)
+
+
+if __name__ == "__main__":
+    main()

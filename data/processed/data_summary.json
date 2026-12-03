@@ -1,0 +1,9 @@
+{
+ "dev_rows": 4386,
+ "test_rows": 2992,
+ "dev_bounce_rate": 0.057,
+ "test_bounce_rate": 0.0344,
+ "teams_in_dev": 48,
+ "test_rows_new_component": 162,
+ "cross_product_bounces_dev": 70
+}

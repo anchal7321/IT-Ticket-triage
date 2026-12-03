@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pandas as pd
 
 from agent import build_system_prompt, triage
-from baselines import KeywordRules, plain_llm
+from baselines import KeywordRules, TextClassifier, plain_llm
 from config import MAX_WORKERS, PROCESSED, REDTEAM, RESULTS
 from retrieval import PastTickets
 
@@ -50,7 +50,7 @@ def load_split(args):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--split", choices=["dev", "test", "redteam"], required=True)
-    p.add_argument("--systems", default="keyword,plain,agent")
+    p.add_argument("--systems", default="keyword,logreg,plain,agent")
     p.add_argument("--sample", type=int, default=0, help="random stratified subset size (0 = all)")
     p.add_argument("--seed", type=int, default=42, help="change for a fresh dev sample")
     p.add_argument("--mock", action="store_true", help="no API calls; fake LLM answers")
@@ -66,17 +66,20 @@ def main():
     print(f"{args.split}: {len(df)} tickets, {df.bounced.sum()} bounces")
 
     past = PastTickets(dev)
+    systems = args.systems.split(",")
     rules = KeywordRules(dev)
+    clf = TextClassifier(dev) if "logreg" in systems else None
     system_prompt = build_system_prompt(scopes)
     runners = {
         "keyword": lambda r: rules.review(r),
+        "logreg": lambda r: clf.review(r),
         "plain": lambda r: plain_llm(r, team_names, mock=args.mock),
         "agent": lambda r: triage(r, past, scopes, system_prompt, mock=args.mock),
     }
     RESULTS.mkdir(exist_ok=True)
-    for name in args.systems.split(","):
+    for name in systems:
         rows = df.to_dict("records")
-        with ThreadPoolExecutor(MAX_WORKERS if name != "keyword" else 1) as pool:
+        with ThreadPoolExecutor(MAX_WORKERS if name not in ("keyword", "logreg") else 1) as pool:
             outs = list(pool.map(runners[name], rows))
         res = pd.concat([df.reset_index(drop=True), pd.DataFrame(outs)], axis=1)
         path = RESULTS / f"{args.split}_{name}.csv"

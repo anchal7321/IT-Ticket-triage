@@ -29,8 +29,9 @@ fetch_bugzilla.py  ->  prepare_data.py  ->  run_systems.py  ->  evaluate.py
 3. Check team scopes (Bugzilla's official description of each component)
 4. Claude decides: **confirm**, **reroute**, or **ask_for_details**, with a bounce-risk score, the missing info to request, and a one-line reason
 
-**The two baselines it must beat (`src/baselines.py`):**
+**The three baselines it must beat (`src/baselines.py`):**
 - *Keyword rules*: Power-Automate-style keyword lists learned from 2025 tickets
+- *Text classifier*: logistic regression on the title + first comment, trained on 2025 tickets (no API calls; the standard simple model a data team would try first)
 - *Plain AI model*: same Claude model, ticket text only (no past cases, no scopes, no rule pick)
 
 **How each metric is computed (`src/evaluate.py`):**

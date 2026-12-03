@@ -13,6 +13,7 @@ Output: results/report_<split>.md, results/metrics_<split>.json, results/example
 """
 import argparse
 import json
+import sys
 
 import numpy as np
 import pandas as pd
@@ -20,7 +21,8 @@ import pandas as pd
 from config import BAR, MINUTES_SAVED_PER_CAUGHT_BOUNCE as SAVE, MINUTES_TO_REVIEW_A_FLAG as REVIEW, RESULTS
 
 RISK_THRESHOLD = 0.0   # agent reroutes/asks only if bounce_risk >= this. Choose on DEV, then freeze.
-NAMES = {"keyword": "Keyword rules", "plain": "Plain AI model", "agent": "AI agent (ours)"}
+NAMES = {"keyword": "Keyword rules", "logreg": "Text classifier (logistic regression)",
+         "plain": "Plain AI model", "agent": "AI agent (ours)"}
 
 
 def apply_threshold(df, t):
@@ -157,8 +159,9 @@ def main():
             ex[["kind", "id", "title", "rule_pick", "final_team", "action", "team", "risk", "reason"]].to_csv(
                 RESULTS / f"examples_{args.split}.csv", index=False)
 
-    (RESULTS / f"report_{args.split}.md").write_text("\n".join(lines) + "\n")
+    (RESULTS / f"report_{args.split}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (RESULTS / f"metrics_{args.split}.json").write_text(json.dumps(out, indent=1, default=str))
+    sys.stdout.reconfigure(encoding="utf-8")   # Windows terminals default to cp1252 and choke on "≥"
     print("\n".join(lines))
 
 

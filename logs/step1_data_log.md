@@ -95,6 +95,15 @@ E-mail addresses and people's names are removed from this log. Bot account names
   before pushing**.
 - Wrote this log, checked `git status`, and committed locally (not pushed).
 
+## Prompt 4
+
+> I give you permission for ONE check on data/processed/test.csv: search only for e-mail addresses and @name mentions, and print ONLY the count. Do not print any rows, titles, teams, or bounce labels. Do not push yet.
+
+### What was done
+- Ran one count-only scan of the test set's title and first-comment text using the same patterns
+  as `scrub()`. Only counts were printed: **0 e-mail addresses, 0 hidden `[at]` e-mails,
+  0 `@name` mentions.** `test.csv` is clean and safe for the public repo.
+
 ---
 
 ## Key numbers

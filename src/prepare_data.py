@@ -20,12 +20,22 @@ import pandas as pd
 from config import BROAD_COMPONENTS, DEV_END, PROCESSED, PRODUCT, RAW
 
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
+# Hidden addresses, e.g. "name [at] mozilla.com", "name (at) example (dot) org" (found in synced tickets)
+_AT, _DOT = r"\s*[\[({<]\s*at\s*[\])}>]\s*", r"\s*(?:[\[({<]\s*dot\s*[\])}>]|\.)\s*"
+HIDDEN_EMAIL = re.compile(rf"[\w.+-]+{_AT}[\w-]+(?:{_DOT}[\w-]+)+", re.I)
+# "@handle" mentions (GitHub/Matrix style). Keeps code keywords (@param, @media, ...) and package or
+# path forms like "@mozilla/foo" or "@mozilla.org/x" (followed by /, :, or a dot plus more text).
+AT_HANDLE = re.compile(r"(?:(?<=[\s(\[`*\"])|^)@(?!(?:param|property|example|media|import|supports|"
+                       r"keyframes|font-face|layer|container|returns|type|deprecated|override)\b)"
+                       r"[A-Za-z][\w-]*(?![\w/:@-]|\.\w)")
 NICK = re.compile(r"(?:(?<=[\s(\[])|^):[A-Za-z][\w\-]+")     # Bugzilla ":nick" handles
 NAMED = re.compile(r"\b(?:Reporter|Thanks|Hi|Hello|cc|ni\?)\s*[:,]?\s+[A-Z][a-z]+(?:\s[A-Z][a-z]+)?")
 
 
 def scrub(text):
-    text = EMAIL.sub("[email]", text or "")
+    text = HIDDEN_EMAIL.sub("[email]", text or "")
+    text = EMAIL.sub("[email]", text)
+    text = AT_HANDLE.sub("[user]", text)
     text = NICK.sub("[user]", text)
     return NAMED.sub(lambda m: m.group(0).split()[0] + " [name]", text)
 

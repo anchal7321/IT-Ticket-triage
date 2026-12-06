@@ -149,11 +149,17 @@ def main():
             if "new_in_2026" in df and df.new_in_2026.any():
                 segs["Components new in 2026"] = df.new_in_2026.astype(bool)
                 segs["Components seen in 2025"] = ~df.new_in_2026.astype(bool)
+            # Tickets with an empty description: the agent sees only the title. Does it ask instead of guessing?
+            title_only = df.first_comment.fillna("").astype(str).str.strip().eq("")
+            segs["Title only (no description)"] = title_only
+            segs["Title + description"] = ~title_only
             for label, mask in segs.items():
                 if mask.sum():
                     m = core(df[mask])
-                    seg_rows.append(f"| {label} | {m['n']} | {m['bounces']} | {pct(m['recall'])} | {pct(m['precision'])} | {pct(m['harm'])} |")
-            lines.append("\n## Agent by segment\n\n| Segment | Tickets | Bounces | Recall | Precision | Harm |\n|---|---|---|---|---|---|")
+                    seg_rows.append(f"| {label} | {m['n']} | {m['bounces']} | {pct(m['recall'])} | "
+                                    f"{pct(m['precision'])} | {pct(m['harm'])} | {pct(m['ask_rate'])} |")
+            lines.append("\n## Agent by segment\n\n| Segment | Tickets | Bounces | Recall | Precision | Harm | Asked for details |"
+                         "\n|---|---|---|---|---|---|---|")
             lines += seg_rows
 
             if args.split == "dev":

@@ -21,7 +21,7 @@ Report: the results table, PASS/FAIL for every bar line, the 95% intervals, the 
 (within-Firefox vs. cross-product, new-in-2026 components), the workflow estimate and whether the
 stop rule triggered. Do not change any code after seeing these numbers.
 ```
-Expect about 6,400 Claude calls (two AI systems × ~3,200 tickets). Before running, check the API
+Expect about 6,000 Claude calls (two AI systems × 2,992 tickets after removing General/Untriaged), about $2.70. Before running, check the API
 spending limit at console.anthropic.com.
 
 ## What a normal result looks like

@@ -9,7 +9,9 @@ Also: 95% bootstrap intervals, segments (cross-product, new-in-2026 components),
 a risk-threshold sweep (dev only), workflow-savings estimate, and the "stop" test (slide 5).
 
 Usage:  python src/evaluate.py --split dev      (or test / redteam)
+        python src/evaluate.py --split dev --tag fresh   (scores results saved with run_systems --tag)
 Output: results/report_<split>.md, results/metrics_<split>.json, results/examples_<split>.csv
+        (with --tag: report_<split>_<tag>.md, and so on)
 """
 import argparse
 import json
@@ -67,12 +69,16 @@ def pct(x):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--split", choices=["dev", "test", "redteam"], required=True)
+    p.add_argument("--tag", default="", help="score results saved with run_systems --tag")
     args = p.parse_args()
-    systems = {s: pd.read_csv(RESULTS / f"{args.split}_{s}.csv") for s in NAMES
-               if (RESULTS / f"{args.split}_{s}.csv").exists()}
+    run = args.split + (f"_{args.tag}" if args.tag else "")   # file prefix, e.g. dev or dev_fresh
+    systems = {s: pd.read_csv(RESULTS / f"{run}_{s}.csv") for s in NAMES
+               if (RESULTS / f"{run}_{s}.csv").exists()}
+    if not systems:
+        sys.exit(f"No results found for '{run}'. Run src/run_systems.py first.")
     if "agent" in systems:
         systems["agent"] = apply_threshold(systems["agent"], RISK_THRESHOLD)
-    out, lines = {}, [f"# Results — {args.split} split\n"]
+    out, lines = {}, [f"# Results — {run.replace('_', ' ')}\n"]
 
     if args.split == "redteam":
         lines.append("| System | Vague tickets: asked for details | Clear tickets: right team |\n|---|---|---|")
@@ -94,6 +100,15 @@ def main():
             out[s] = m
             lines.append(f"| {NAMES[s]} | {pct(m['ftr'])} | {pct(m['recall'])} | {pct(m['precision'])} | "
                          f"{pct(m['harm'])} | {pct(m['flag_rate'])} |")
+
+        # How much each score could move by luck: only call a change "better" if the ranges barely overlap.
+        lines.append(f"\n## 95% ranges ({len(any_df)} tickets, {int(any_df.bounced.sum())} bounces)\n")
+        lines.append("| System | Bounce recall | Precision | Harm rate |\n|---|---|---|---|")
+        for s, m in out.items():
+            ci = m["ci95"]
+            lines.append(f"| {NAMES[s]} | {pct(ci['recall'][0])}–{pct(ci['recall'][1])} | "
+                         f"{pct(ci['precision'][0])}–{pct(ci['precision'][1])} | "
+                         f"{pct(ci['harm'][0])}–{pct(ci['harm'][1])} |")
 
         if "agent" in out:
             a = out["agent"]
@@ -142,7 +157,7 @@ def main():
             lines += seg_rows
 
             if args.split == "dev":
-                raw = pd.read_csv(RESULTS / "dev_agent.csv")
+                raw = pd.read_csv(RESULTS / f"{run}_agent.csv")
                 lines.append("\n## Risk-threshold sweep (DEV ONLY — pick one, set RISK_THRESHOLD, then freeze)\n")
                 lines.append("| Threshold | Recall | Precision | Harm |\n|---|---|---|---|")
                 for t in (0, .3, .4, .5, .6, .7, .8, .9):
@@ -157,10 +172,10 @@ def main():
                 df[(df.action == "confirm") & df.bounced].head(8).assign(kind="missed bounce"),
             ])
             ex[["kind", "id", "title", "rule_pick", "final_team", "action", "team", "risk", "reason"]].to_csv(
-                RESULTS / f"examples_{args.split}.csv", index=False)
+                RESULTS / f"examples_{run}.csv", index=False)
 
-    (RESULTS / f"report_{args.split}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    (RESULTS / f"metrics_{args.split}.json").write_text(json.dumps(out, indent=1, default=str))
+    (RESULTS / f"report_{run}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (RESULTS / f"metrics_{run}.json").write_text(json.dumps(out, indent=1, default=str))
     sys.stdout.reconfigure(encoding="utf-8")   # Windows terminals default to cp1252 and choke on "≥"
     print("\n".join(lines))
 

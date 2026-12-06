@@ -5,8 +5,15 @@ Examples
   python src/run_systems.py --split dev --sample 300            # tune prompts on 2025 data
   python src/run_systems.py --split redteam                     # vague, client-style tickets
   python src/run_systems.py --split test --final                # ONE final run on locked 2026 data
+  python src/run_systems.py --split dev --sample 1000 --seed 7 --tag fresh   # confirm on a fresh sample
+  python src/run_systems.py --split dev --holdout-from 2025-10-01            # time check (see below)
 
-Output: results/<split>_<system>.csv  (one row per ticket per system)
+Output: results/<split>_<system>.csv  (one row per ticket per system), or
+        results/<split>_<tag>_<system>.csv with --tag, so extra checks never overwrite the main results.
+
+Time check (--holdout-from DATE, dev only): every system learns only from dev tickets filed BEFORE
+DATE and is scored on the dev tickets filed on/after it. This mimics the real 2025 -> 2026 test:
+learn from the past, handle newer tickets.
 """
 import argparse
 import datetime
@@ -25,6 +32,8 @@ from retrieval import PastTickets
 def load_split(args):
     if args.split == "dev":
         df = pd.read_csv(PROCESSED / "dev.csv")
+        if args.holdout_from:
+            df = df[df.created >= args.holdout_from]
     elif args.split == "redteam":
         df = pd.read_csv(REDTEAM / "redteam_tickets.csv")
         df["bounced"] = df.expected_action != "confirm"
@@ -56,10 +65,20 @@ def main():
     p.add_argument("--mock", action="store_true", help="no API calls; fake LLM answers")
     p.add_argument("--final", action="store_true")
     p.add_argument("--rerun", action="store_true")
+    p.add_argument("--tag", default="", help="label added to result file names, e.g. fresh")
+    p.add_argument("--holdout-from", default="", metavar="YYYY-MM-DD",
+                   help="dev only: learn from tickets before this date, score tickets from it on")
     args = p.parse_args()
+    if args.holdout_from and args.split != "dev":
+        sys.exit("--holdout-from only works with --split dev.")
+    if args.holdout_from and not args.tag:
+        args.tag = "from" + args.holdout_from.replace("-", "")
 
     dev = pd.read_csv(PROCESSED / "dev.csv")
     dev["first_comment"] = dev.first_comment.fillna("")
+    if args.holdout_from:
+        dev = dev[dev.created < args.holdout_from].reset_index(drop=True)
+        print(f"Time check: learning from {len(dev)} dev tickets filed before {args.holdout_from}")
     scopes = json.loads((PROCESSED / "scopes.json").read_text())
     team_names = sorted(scopes)
     df = load_split(args)
@@ -82,10 +101,10 @@ def main():
         with ThreadPoolExecutor(MAX_WORKERS if name not in ("keyword", "logreg") else 1) as pool:
             outs = list(pool.map(runners[name], rows))
         res = pd.concat([df.reset_index(drop=True), pd.DataFrame(outs)], axis=1)
-        path = RESULTS / f"{args.split}_{name}.csv"
+        path = RESULTS / f"{args.split}{'_' + args.tag if args.tag else ''}_{name}.csv"
         res.to_csv(path, index=False)
         print(f"  {name:8s} -> {path.name}  ({(res.action != 'confirm').mean():.1%} flagged)")
-    print("Next: python src/evaluate.py --split", args.split)
+    print("Next: python src/evaluate.py --split", args.split, f"--tag {args.tag}" if args.tag else "")
 
 
 if __name__ == "__main__":

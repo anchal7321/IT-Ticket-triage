@@ -63,9 +63,18 @@ components new in 2026), staff-hours per 1,000 tickets, and whether the **stop r
 ## 4. Cost and time control
 
 The kit uses **Claude Haiku 5.5** through Anthropic's API.
-Anthropic's console bills the API separately from a Claude subscription; expect about $5–10 for the whole project.
+Anthropic's console bills the API separately from a Claude subscription; expect about $10–15 for the whole project. Keep a spend limit (e.g. $20) on the project's workspace.
+
+| Step | Claude calls | Estimated cost |
+|---|---|---|
+| 2 Baselines | plain AI model on 1,000 tickets | ~$0.40 |
+| 3 Agent tuning | agent on 1,000 tickets, ~10 prompt versions | ~$5 |
+| 3.4 Fresh-sample and time checks | agent + plain on a second 1,000; agent on Oct–Dec 2025 | ~$1.40 |
+| 4 Red team | 25 tickets | ~$0.05 |
+| 5 Final test | agent + plain on 2,992 tickets | ~$2.70 |
 
 - Always try `--mock` first (free and instant).
+- Keyword rules and the text classifier never call Claude: tune them on all practice tickets for free.
 - Every answer is saved in `data/llm_cache.jsonl`, so re-running the same tickets costs nothing and takes no time. 
 - Whichever model you choose, use it for both the plain-AI baseline and the agent, and keep it the same from tuning to the final test.
 

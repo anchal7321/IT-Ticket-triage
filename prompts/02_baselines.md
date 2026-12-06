@@ -14,21 +14,31 @@ Why it matters: a strong baseline makes the result believable.
 2. Paste: `Pull the latest changes from GitHub and confirm data/processed/dev.csv exists.`
    If dev.csv is missing, Step 1 isn't pushed yet; check with team member who handled the data
 
-## 2.1 Run all three baselines on 300 practice tickets
+## 2.1 Run all three baselines on 1,000 practice tickets
 Paste:
 ```
-Run: python src/run_systems.py --split dev --sample 300 --systems keyword,logreg,plain
+Run: python src/run_systems.py --split dev --sample 1000 --systems keyword,logreg,plain
 then: python src/evaluate.py --split dev
-Explain the table in plain English.
+Explain the table in plain English, including the "95% ranges" table under it.
 ```
-This makes about 300 Claude calls (only the plain AI model uses Claude) and takes a few minutes. Answers are saved, so re-running costs nothing.
+This makes about 1,000 Claude calls (only the plain AI model uses Claude; about $0.40) and takes a few minutes. Answers are saved, so re-running costs nothing.
+
+Why 1,000 and not 300: only about 1 in 18 practice tickets bounces, so 300 tickets hold only ~17 bounces and the scores jump around by luck. 1,000 holds ~57.
+
+**Tune the free baselines on all 4,386 practice tickets.** Keyword rules and the text classifier make no Claude calls, so when you try their settings in 2.2 and 2.2b, run them on the whole practice set (steadier numbers, no cost) and keep the results apart from the 1,000-ticket table:
+```
+python src/run_systems.py --split dev --systems keyword,logreg --tag full
+python src/evaluate.py --split dev --tag full
+```
+
+**Reading the 95% ranges:** they show how far a score could move by luck. Only call a setting "better" if its range barely overlaps the old one; a gain of one or two tickets is noise.
 
 ## 2.2 Make the keyword rules realistic
 Paste:
 ```
 1. Show the 15 keywords learned for the 5 largest teams. Do they look like what a Power Automate
    rule-writer would choose? If clearly silly (stop-words, numbers), suggest fixes to STOP in baselines.py.
-2. Try min_score in KeywordRules at 2, 3, 4 and 5 on dev. Pick the value with the best
+2. Try min_score in KeywordRules at 2, 3, 4 and 5 on all dev tickets (--tag full, free). Pick the value with the best
    first-time-right and harm under 5%, so our keyword baseline is a FAIR, strong opponent, not a
    straw man. Record the choice in results/CHANGELOG.md.
 ```
@@ -39,7 +49,7 @@ Paste:
 The text classifier (TextClassifier in baselines.py) reroutes only when it is at least min_conf
 sure another team is right. Dev tickets are scored out-of-fold, so it never grades itself on a
 ticket it trained on.
-1. Try min_conf at 0.3, 0.4, 0.5, 0.6 and 0.7 on dev (run only --systems logreg; it is free).
+1. Try min_conf at 0.3, 0.4, 0.5, 0.6 and 0.7 on all dev tickets (--systems logreg --tag full; it is free).
    Pick the value with the best first-time-right and harm under 5%, same rule as the keyword
    baseline. Set it as the default in TextClassifier and record it in results/CHANGELOG.md.
 2. Show its first-time-right next to the keyword rules. Which simple baseline is stronger?

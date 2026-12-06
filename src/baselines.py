@@ -24,6 +24,11 @@ TOKEN = re.compile(r"[a-z][a-z0-9\-\.]{2,}")
 STOP = set("the and for with when not this that from are was but can after does into have has should "
            "url steps reproduce expected actual results firefox mozilla build user agent version "
            "bug issue problem windows linux mac".split())
+# Words from the testers' bug-report form ("Affected versions:", "Tested platforms: macOS, Ubuntu",
+# "Created attachment ..."). They describe how a ticket was written, not what it is about, and pulled
+# form-style tickets to whichever team receives most of them. A human rule-writer would never pick them.
+STOP |= set("affected unaffected platform platforms tested found preconditions prerequisites "
+            "macos ubuntu versions nightly attachment created".split())
 
 
 def tokens(text):

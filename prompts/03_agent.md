@@ -70,6 +70,9 @@ the bigger model only if the gain is clear and the team agrees on the cost.
 - The fresh 1,000-ticket check lands within the 95% ranges of the main result.
 - The time check is somewhat worse than the main result: newer tickets are harder. That is a
   preview of the final test, not a reason to keep tuning.
+- In "Agent by segment", the **Title only (no description)** row asks for details more often than
+  the "Title + description" row. About 12% of tickets have no description, but only a handful of
+  them bounce, so their recall and precision swing a lot; read the "Asked for details" column there.
 
 ## Worth a second look
 - Recall and precision are both much worse on the fresh 1,000: tuning probably fit the first 1,000 too

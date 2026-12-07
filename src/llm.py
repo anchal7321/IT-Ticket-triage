@@ -51,7 +51,6 @@ def call_tool(model, system, user, tool, mock_fn=None, mock=False):
             resp = client.messages.create(
                 model=model,
                 max_tokens=600,
-                temperature=0,
                 # Long, identical system prompt (team scopes) is cached -> cheaper and faster.
                 system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
                 tools=[tool],

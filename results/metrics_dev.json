@@ -1,0 +1,86 @@
+{
+ "keyword": {
+  "n": 1000,
+  "bounces": 57,
+  "ftr_rules_only": 0.943,
+  "ftr": 0.908,
+  "recall": 0.24561403508771928,
+  "precision": 0.22950819672131148,
+  "harm": 0.04984093319194061,
+  "flag_rate": 0.061,
+  "ask_rate": 0.0,
+  "reroute_right_team": 0.8571428571428571,
+  "caught": 14,
+  "flags": 61,
+  "ci95": {
+   "recall": [
+    0.136,
+    0.375
+   ],
+   "precision": [
+    0.125,
+    0.338
+   ],
+   "harm": [
+    0.037,
+    0.064
+   ]
+  }
+ },
+ "logreg": {
+  "n": 1000,
+  "bounces": 57,
+  "ftr_rules_only": 0.943,
+  "ftr": 0.952,
+  "recall": 0.3508771929824561,
+  "precision": 0.6666666666666666,
+  "harm": 0.010604453870625663,
+  "flag_rate": 0.03,
+  "ask_rate": 0.0,
+  "reroute_right_team": 0.95,
+  "caught": 20,
+  "flags": 30,
+  "ci95": {
+   "recall": [
+    0.224,
+    0.49
+   ],
+   "precision": [
+    0.484,
+    0.833
+   ],
+   "harm": [
+    0.004,
+    0.018
+   ]
+  }
+ },
+ "plain": {
+  "n": 1000,
+  "bounces": 57,
+  "ftr_rules_only": 0.943,
+  "ftr": 0.645,
+  "recall": 0.8421052631578947,
+  "precision": 0.125,
+  "harm": 0.3563096500530223,
+  "flag_rate": 0.384,
+  "ask_rate": 0.0,
+  "reroute_right_team": 0.7916666666666666,
+  "caught": 48,
+  "flags": 384,
+  "ci95": {
+   "recall": [
+    0.739,
+    0.939
+   ],
+   "precision": [
+    0.096,
+    0.16
+   ],
+   "harm": [
+    0.327,
+    0.388
+   ]
+  }
+ }
+}

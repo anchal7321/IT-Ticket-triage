@@ -12,6 +12,7 @@ import time
 
 from config import CACHE
 
+NO_FORCED_TOOL = ("claude-sonnet-5-5", "claude-opus-5-5")   # forced tool_choice returns a 400 on these
 _lock = threading.Lock()
 _cache = None
 
@@ -46,16 +47,23 @@ def call_tool(model, system, user, tool, mock_fn=None, mock=False):
 
     import anthropic
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+    if model.startswith(NO_FORCED_TOOL):
+        # These models reject a forced tool_choice: let the model choose (it is told to call the
+        # tool), keep arguments schema-valid with strict, think briefly (low effort), allow room.
+        tool = {**tool, "strict": True,
+                "input_schema": {**tool["input_schema"], "additionalProperties": False}}
+        extra = dict(tool_choice={"type": "auto"}, output_config={"effort": "low"}, max_tokens=4000)
+    else:
+        extra = dict(tool_choice={"type": "tool", "name": tool["name"]}, max_tokens=600)
     for attempt in range(6):
         try:
             resp = client.messages.create(
                 model=model,
-                max_tokens=600,
                 # Long, identical system prompt (team scopes) is cached -> cheaper and faster.
                 system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
                 tools=[tool],
-                tool_choice={"type": "tool", "name": tool["name"]},
                 messages=[{"role": "user", "content": user}],
+                **extra,
             )
             out = next(b.input for b in resp.content if b.type == "tool_use")
             _save(key, out)

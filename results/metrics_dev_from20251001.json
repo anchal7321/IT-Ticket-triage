@@ -1,0 +1,92 @@
+{
+ "keyword": {
+  "n": 1101,
+  "bounces": 106,
+  "ftr_rules_only": 0.9037238873751136,
+  "ftr": 0.8664850136239782,
+  "recall": 0.05660377358490566,
+  "precision": 0.1276595744680851,
+  "harm": 0.04120603015075377,
+  "flag_rate": 0.04268846503178928,
+  "ask_rate": 0.0,
+  "reroute_right_team": 0.0,
+  "caught": 6,
+  "flags": 47,
+  "ci95": {
+   "recall": [
+    0.018,
+    0.104
+   ],
+   "precision": [
+    0.041,
+    0.22
+   ],
+   "harm": [
+    0.03,
+    0.054
+   ]
+  }
+ },
+ "logreg": {
+  "n": 1101,
+  "bounces": 106,
+  "ftr_rules_only": 0.9037238873751136,
+  "ftr": 0.8819255222524978,
+  "recall": 0.07547169811320754,
+  "precision": 0.21621621621621623,
+  "harm": 0.02914572864321608,
+  "flag_rate": 0.03360581289736603,
+  "ask_rate": 0.0,
+  "reroute_right_team": 0.625,
+  "caught": 8,
+  "flags": 37,
+  "ci95": {
+   "recall": [
+    0.028,
+    0.13
+   ],
+   "precision": [
+    0.086,
+    0.364
+   ],
+   "harm": [
+    0.02,
+    0.04
+   ]
+  }
+ },
+ "agent": {
+  "n": 1101,
+  "bounces": 106,
+  "ftr_rules_only": 0.9037238873751136,
+  "ftr": 0.8837420526793823,
+  "recall": 0.19811320754716982,
+  "precision": 0.19811320754716982,
+  "harm": 0.0371859296482412,
+  "flag_rate": 0.09627611262488647,
+  "ask_rate": 0.04450499545867393,
+  "reroute_right_team": 0.75,
+  "caught": 21,
+  "flags": 106,
+  "ci95": {
+   "recall": [
+    0.124,
+    0.281
+   ],
+   "precision": [
+    0.125,
+    0.282
+   ],
+   "harm": [
+    0.027,
+    0.049
+   ]
+  }
+ },
+ "checks": {
+  "Recall \u2265 40.0%": false,
+  "Precision \u2265 25.0%": false,
+  "Harm < 5.0%": true,
+  "Beats Keyword rules on first-time-right": true
+ }
+}

@@ -39,13 +39,17 @@ Paste:
 1. Show the 15 keywords learned for the 5 largest teams. Do they look like what a Power Automate
    rule-writer would choose? If clearly silly (stop-words, numbers), suggest fixes to STOP in baselines.py.
 2. Try min_score in KeywordRules from 3 to 10 on all dev tickets, scored out-of-fold (--tag full, free).
-   Pick the value that catches the MOST bounces while harm stays under 5%, so our keyword baseline
-   is a FAIR, strong opponent, not a straw man. Record the choice in results/CHANGELOG.md.
+   Pick the value with the tuning rule below, so our keyword baseline is a FAIR, strong opponent,
+   not a straw man. Record the choice in results/CHANGELOG.md.
 ```
 
-**The tuning rule (same for every opponent and for the agent):** catch the most bounces while harm stays under 5%, judged on the out-of-fold (fair) numbers. Not "best first-time-right": every simple setting breaks more tickets than it fixes, so "best first-time-right" would always pick the setting that moves almost nothing. If two settings are within a few tickets of each other, treat them as tied and pick the one that catches more bounces; note the tie in the CHANGELOG.
+**The tuning rule (same for every opponent).** Use the out-of-fold (fair) numbers on all dev tickets, and only settings with harm under 5%. Then:
+1. **If some settings beat "Rules only (today)" on first-time-right** (they fix more than they break), pick the one with the best first-time-right. If two are within noise (a few tickets apart), pick the one that sends more bounces to the right team.
+2. **If no setting beats "Rules only (today)"** (every setting breaks more than it fixes), "best first-time-right" just means "move almost nothing". Then pick the setting that catches the most bounces.
 
-The team chose **min_score = 8**: after removing the bug-report form words it catches the most bounces with harm under 5%.
+What the rule picked (finalised after seeing the Step 2 results, disclosed in the CHANGELOG):
+- **Keyword rules → min_score = 8** (case 2: no setting beats rules only; 8 catches the most bounces with out-of-fold harm under 5%).
+- **Text classifier → min_conf = 0.6** (case 1: 0.6 and 0.7 beat rules only and are within one ticket of each other; 0.6 sends more bounces to the right team).
 
 ## 2.2b Tune the text classifier just as fairly
 Paste:
@@ -54,8 +58,8 @@ The text classifier (TextClassifier in baselines.py) reroutes only when it is at
 sure another team is right. Dev tickets are scored out-of-fold, so it never grades itself on a
 ticket it trained on.
 1. Try min_conf at 0.3, 0.4, 0.5, 0.6 and 0.7 on all dev tickets (--systems logreg --tag full; it is free).
-   Pick the value that catches the most bounces while harm stays under 5%, the same rule as the
-   keyword baseline. Set it as the default in TextClassifier and record it in results/CHANGELOG.md.
+   Pick the value with the same tuning rule as the keyword baseline (see 2.2). Set it as the
+   default in TextClassifier and record it in results/CHANGELOG.md.
 2. Show its first-time-right next to the keyword rules. Which simple baseline is stronger?
 ```
 

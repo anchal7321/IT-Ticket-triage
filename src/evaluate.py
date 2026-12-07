@@ -22,7 +22,7 @@ import pandas as pd
 
 from config import BAR, MINUTES_SAVED_PER_CAUGHT_BOUNCE as SAVE, MINUTES_TO_REVIEW_A_FLAG as REVIEW, RESULTS
 
-RISK_THRESHOLD = 0.0   # agent reroutes/asks only if bounce_risk >= this. Choose on DEV, then freeze.
+RISK_THRESHOLD = 0.0   # chosen on DEV in Step 3 (Round 4): best first-time-right among cut-offs that pass every bar check. Frozen.
 NAMES = {"keyword": "Keyword rules", "logreg": "Text classifier (logistic regression)",
          "plain": "Plain AI model", "agent": "AI agent (ours)"}
 

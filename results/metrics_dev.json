@@ -82,5 +82,40 @@
     0.388
    ]
   }
+ },
+ "agent": {
+  "n": 1000,
+  "bounces": 57,
+  "ftr_rules_only": 0.943,
+  "ftr": 0.952,
+  "recall": 0.45614035087719296,
+  "precision": 0.36619718309859156,
+  "harm": 0.016967126193001062,
+  "flag_rate": 0.071,
+  "ask_rate": 0.029,
+  "reroute_right_team": 0.9615384615384616,
+  "caught": 26,
+  "flags": 71,
+  "ci95": {
+   "recall": [
+    0.325,
+    0.596
+   ],
+   "precision": [
+    0.254,
+    0.479
+   ],
+   "harm": [
+    0.009,
+    0.026
+   ]
+  }
+ },
+ "checks": {
+  "Recall \u2265 40.0%": true,
+  "Precision \u2265 25.0%": true,
+  "Harm < 5.0%": true,
+  "Beats Keyword rules on first-time-right": true,
+  "Beats Plain AI model on first-time-right": true
  }
 }

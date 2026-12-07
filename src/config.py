@@ -21,6 +21,9 @@ BROAD_COMPONENTS = {"General", "Untriaged"}
 # Haiku is cheap enough to run all 3,201 test tickets; switch to Sonnet for a quality check.
 AGENT_MODEL = "claude-haiku-5-5"
 BASELINE_MODEL = "claude-haiku-5-5"   # same model for the plain-LLM baseline = fair comparison
+# Step 3 Round 4: Sonnet double-checks only the tickets Haiku wants to move (about 1 in 15),
+# so the stronger model costs little. A move happens only if Sonnet agrees.
+REVIEW_MODEL = "claude-sonnet-5-5"
 MAX_WORKERS = 8                       # parallel API calls
 TEXT_CHARS = 2500                     # first comment is truncated to this many characters
 

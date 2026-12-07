@@ -23,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
 
-from agent import build_system_prompt, triage
+from agent import USE_CLF, build_system_prompt, triage
 from baselines import KeywordRules, TextClassifier, plain_llm
 from config import MAX_WORKERS, PROCESSED, REDTEAM, RESULTS
 from retrieval import PastTickets
@@ -87,13 +87,13 @@ def main():
     past = PastTickets(dev)
     systems = args.systems.split(",")
     rules = KeywordRules(dev)
-    clf = TextClassifier(dev) if "logreg" in systems else None
+    clf = TextClassifier(dev) if "logreg" in systems or ("agent" in systems and USE_CLF) else None
     system_prompt = build_system_prompt(scopes)
     runners = {
         "keyword": lambda r: rules.review(r),
         "logreg": lambda r: clf.review(r),
         "plain": lambda r: plain_llm(r, team_names, mock=args.mock),
-        "agent": lambda r: triage(r, past, scopes, system_prompt, mock=args.mock),
+        "agent": lambda r: triage(r, past, scopes, system_prompt, clf=clf, mock=args.mock),
     }
     RESULTS.mkdir(exist_ok=True)
     for name in systems:

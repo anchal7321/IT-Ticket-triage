@@ -31,12 +31,18 @@ STOP |= set("affected unaffected platform platforms tested found preconditions p
             "macos ubuntu versions nightly attachment created".split())
 
 
+def _rule_word(t):
+    # A word a rule-writer would type: no letter+digit mixes (IDs, "fx136"), at most one dot (no pref names)
+    return not (re.search(r"\d", t) and re.search(r"[a-z]", t)) and t.count(".") <= 1
+
+
 def tokens(text):
-    return [t for t in TOKEN.findall(str(text).lower()) if t not in STOP]
+    toks = (t.rstrip(".-") for t in TOKEN.findall(str(text).lower()))
+    return [t for t in toks if len(t) >= 3 and t not in STOP and _rule_word(t)]
 
 
 class KeywordRules:
-    def __init__(self, dev_df, per_team=15, min_score=3):
+    def __init__(self, dev_df, per_team=15, min_score=8, min_tickets=10):
         self.min_score = min_score
         team_counts, all_counts = {}, Counter()
         for team, title, comment in zip(dev_df.final_team, dev_df.title, dev_df.first_comment):
@@ -49,7 +55,7 @@ class KeywordRules:
             n_team = sum(c.values())
             # smoothed log-odds: words much more common in this team than overall
             score = {w: np.log((c[w] + 1) / (n_team + 1)) - np.log((all_counts[w] + 1) / (n_all + 1))
-                     for w in c if c[w] >= 3}
+                     for w in c if c[w] >= min_tickets}  # c[w] = number of this team's tickets with w
             self.keywords[team] = set(sorted(score, key=score.get, reverse=True)[:per_team])
 
     def review(self, row):
@@ -70,7 +76,7 @@ class TextClassifier:
     model that saw its own answer. Test and red-team tickets use one model fit on all of dev.
     """
 
-    def __init__(self, dev_df, min_conf=0.5, C=5.0, folds=5, seed=0):
+    def __init__(self, dev_df, min_conf=0.6, C=5.0, folds=5, seed=0):
         self.min_conf = min_conf
         self.C = C
         texts = dev_df.apply(ticket_text, axis=1).tolist()

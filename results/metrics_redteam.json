@@ -1,0 +1,18 @@
+{
+ "keyword": {
+  "vague_asked": 0.0,
+  "clear_right": 0.26666666666666666
+ },
+ "logreg": {
+  "vague_asked": 0.0,
+  "clear_right": 0.4666666666666667
+ },
+ "plain": {
+  "vague_asked": 0.0,
+  "clear_right": 1.0
+ },
+ "agent": {
+  "vague_asked": 0.96,
+  "clear_right": 0.4
+ }
+}

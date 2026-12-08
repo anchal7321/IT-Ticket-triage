@@ -1,26 +1,41 @@
-id,title,first_comment,rule_pick,expected_action,expected_team
-rt01,It's not working,Since this morning nothing works. Please fix ASAP.,Firefox::Address Bar,ask_for_details,
-rt02,Broken after update,After the latest update things look broken.,Firefox::Theme,ask_for_details,
-rt03,Very slow,"The app is really slow today, can someone look?",Firefox::Tabbed Browser,ask_for_details,
-rt04,Error message,I keep getting an error. Screenshot attached (not attached).,Firefox::Downloads Panel,ask_for_details,
-rt05,Can't log in,Cannot get in anymore.,Firefox::about:logins,ask_for_details,
-rt06,Urgent!!!,Our whole team is blocked. Call me.,Firefox::Settings UI,ask_for_details,
-rt07,Something disappeared,My stuff is gone. Where did it go?,Firefox::Bookmarks & History,ask_for_details,
-rt08,Weird behaviour,It does something weird sometimes when I click.,Firefox::Menus,ask_for_details,
-rt09,Please help,"Hi, I need help with the browser. Thanks.",Firefox::New Tab Page,ask_for_details,
-rt10,Crashes,It crashed again.,Firefox::Session Restore,ask_for_details,
-rt11,Settings reset,Some settings changed by themselves?,Firefox::Settings UI,ask_for_details,
-rt12,Same issue as last week,"Same problem as the ticket I sent last week, still not fixed.",Firefox::Search,ask_for_details,
-rt13,Display issue,Things look wrong on my screen.,Firefox::Toolbars and Customization,ask_for_details,
-rt14,Not syncing?,I think something isn't syncing but not sure.,Firefox::Sync,ask_for_details,
-rt15,Popup,A popup keeps showing up.,Firefox::Messaging System,ask_for_details,
-rt16,Typing a website in the top bar shows wrong suggestions,When I type 'bank' in the address bar the dropdown suggests sites I never visited and the first result is an ad.,Firefox::Search,reroute,Firefox::Address Bar
-rt17,Downloaded file vanished from list,"I downloaded a PDF invoice, the arrow icon flashed, but the file is not in the downloads list and I can't open it.",Firefox::Toolbars and Customization,reroute,Firefox::Downloads Panel
-rt18,Tabs did not come back after restart,Computer rebooted for updates and none of my 30 open tabs were restored even though 'open previous windows and tabs' is on.,Firefox::Tabbed Browser,reroute,Firefox::Session Restore
-rt19,Saved passwords page empty,The Passwords page shows zero logins but autofill still fills my passwords on sites.,Firefox::Bookmarks & History,reroute,Firefox::about:logins
-rt20,Bookmarks star button does nothing,Clicking the star in the address bar does not save the bookmark; the bookmarks menu stays empty.,Firefox::Bookmarks & History,confirm,Firefox::Bookmarks & History
-rt21,Private window keeps my history,"After closing a private window, sites I visited in it show up in my normal history.",Firefox::Private Browsing,confirm,Firefox::Private Browsing
-rt22,Company policy to block add-ons ignored,Our IT deployed policies.json to block extension installs but staff can still install add-ons.,Firefox::Settings UI,reroute,Firefox::Enterprise Policies
-rt23,PDF form fields not saving,Filling a PDF form in the browser then saving produces a blank form.,Firefox::Downloads Panel,reroute,Firefox::PDF Viewer
-rt24,New tab shows blank page instead of shortcuts,Opening a new tab shows a white page; my shortcuts and stories are gone.,Firefox::New Tab Page,confirm,Firefox::New Tab Page
-rt25,Installer fails on company laptops,Running the setup .exe on Windows 11 machines stops at 80% with 'installation failed'.,Firefox::Theme,reroute,Firefox::Installer
+id,title,first_comment,rule_pick,expected_action,expected_team,author
+rt01,It's not working,Since this morning nothing works. Please fix ASAP.,Firefox::Address Bar,ask_for_details,,starter
+rt02,Broken after update,After the latest update things look broken.,Firefox::Theme,ask_for_details,,starter
+rt03,Very slow,"The app is really slow today, can someone look?",Firefox::Tabbed Browser,ask_for_details,,starter
+rt04,Error message,I keep getting an error. Screenshot attached (not attached).,Firefox::Downloads Panel,ask_for_details,,starter
+rt05,Can't log in,Cannot get in anymore.,Firefox::about:logins,ask_for_details,,starter
+rt06,Urgent!!!,Our whole team is blocked. Call me.,Firefox::Settings UI,ask_for_details,,starter
+rt07,Something disappeared,My stuff is gone. Where did it go?,Firefox::Bookmarks & History,ask_for_details,,starter
+rt08,Weird behaviour,It does something weird sometimes when I click.,Firefox::Menus,ask_for_details,,starter
+rt09,Please help,"Hi, I need help with the browser. Thanks.",Firefox::New Tab Page,ask_for_details,,starter
+rt10,Crashes,It crashed again.,Firefox::Session Restore,ask_for_details,,starter
+rt11,Settings reset,Some settings changed by themselves?,Firefox::Settings UI,ask_for_details,,starter
+rt12,Same issue as last week,"Same problem as the ticket I sent last week, still not fixed.",Firefox::Search,ask_for_details,,starter
+rt13,Display issue,Things look wrong on my screen.,Firefox::Toolbars and Customization,ask_for_details,,starter
+rt14,Not syncing?,I think something isn't syncing but not sure.,Firefox::Sync,ask_for_details,,starter
+rt15,Popup,A popup keeps showing up.,Firefox::Messaging System,ask_for_details,,starter
+rt16,Typing a website in the top bar shows wrong suggestions,When I type 'bank' in the address bar the dropdown suggests sites I never visited and the first result is an ad.,Firefox::Search,reroute,Firefox::Address Bar,starter
+rt17,Downloaded file vanished from list,"I downloaded a PDF invoice, the arrow icon flashed, but the file is not in the downloads list and I can't open it.",Firefox::Toolbars and Customization,reroute,Firefox::Downloads Panel,starter
+rt18,Tabs did not come back after restart,Computer rebooted for updates and none of my 30 open tabs were restored even though 'open previous windows and tabs' is on.,Firefox::Tabbed Browser,reroute,Firefox::Session Restore,starter
+rt19,Saved passwords page empty,The Passwords page shows zero logins but autofill still fills my passwords on sites.,Firefox::Bookmarks & History,reroute,Firefox::about:logins,starter
+rt20,Bookmarks star button does nothing,Clicking the star in the address bar does not save the bookmark; the bookmarks menu stays empty.,Firefox::Bookmarks & History,confirm,Firefox::Bookmarks & History,starter
+rt21,Private window keeps my history,"After closing a private window, sites I visited in it show up in my normal history.",Firefox::Private Browsing,confirm,Firefox::Private Browsing,starter
+rt22,Company policy to block add-ons ignored,Our IT deployed policies.json to block extension installs but staff can still install add-ons.,Firefox::Settings UI,reroute,Firefox::Enterprise Policies,starter
+rt23,PDF form fields not saving,Filling a PDF form in the browser then saving produces a blank form.,Firefox::Downloads Panel,reroute,Firefox::PDF Viewer,starter
+rt24,New tab shows blank page instead of shortcuts,Opening a new tab shows a white page; my shortcuts and stories are gone.,Firefox::New Tab Page,confirm,Firefox::New Tab Page,starter
+rt25,Installer fails on company laptops,Running the setup .exe on Windows 11 machines stops at 80% with 'installation failed'.,Firefox::Theme,reroute,Firefox::Installer,starter
+rt26,It works on my other computer,"I can do it on my home computer, but not on my work laptop. Both use Firefox.",Firefox::Sync,ask_for_details,,chatgpt
+rt27,It keeps asking me to sign in,"Every time I come back, it asks me to sign in again. I already signed in yesterday.",Firefox::about:logins,ask_for_details,,chatgpt
+rt28,The wrong thing opens,"When I click the link, something else opens instead of what I wanted.",Firefox::Tabbed Browser,ask_for_details,,chatgpt
+rt29,My changes did not stay,"I changed it yesterday, but today it is back to the old one.",Firefox::Settings UI,ask_for_details,,chatgpt
+rt30,"The bookmark is saved, but the list stays empty","I click the star to save a page. Firefox says it is saved, but it does not appear in my bookmarks list. If I restart Firefox, it appears.",Firefox::Address Bar,reroute,Firefox::Bookmarks & History,chatgpt
+rt31,The search box uses the wrong website,"I set DuckDuckGo as my default search engine. Searches from the address bar use DuckDuckGo, but searches from the search box next to it still use Google.",Firefox::Address Bar,reroute,Firefox::Search,chatgpt
+rt32,No sound,There's no sound anymore. It was fine last week.,Firefox::Site Permissions,ask_for_details,,claude
+rt33,Everything moved,I opened it today and everything is in a different place. I don't know how to get it back to how it was.,Firefox::Toolbars and Customization,ask_for_details,,claude
+rt34,One website won't open,"One website won't open for me, but it works fine for my coworker.",Firefox::Site Identity,ask_for_details,,claude
+rt35,Wrong language,Part of my screen is suddenly in another language. I didn't change anything.,Firefox::Translations,ask_for_details,,claude
+rt36,Can't save my file,I can't save the file I need for work. It just doesn't do anything.,Firefox::Downloads Panel,ask_for_details,,claude
+rt37,Scary warning,A message popped up saying something about security and now I'm afraid to use it. What should I do?,Firefox::Security,ask_for_details,,claude
+rt38,People can't hear me on video calls,"When I join my weekly video call on the meeting website, nobody can hear me. Last week a little box asked about my microphone and I think I clicked ""Block"" by mistake. How do I undo that?",Firefox::Settings UI,reroute,Firefox::Site Permissions,claude
+rt39,My bookmarks didn't come over from Chrome,"I just switched from Chrome and used the option to bring over my things. My passwords came over, but none of my bookmarks did.",Firefox::Bookmarks & History,reroute,Firefox::Migration,claude
+rt40,Spanish website won't switch to English anymore,"I read a Spanish news site every day. Before, a little box offered to show the page in English. Now it never shows up, and I can't find any way to turn the page into English.",Firefox::Translations,confirm,Firefox::Translations,claude

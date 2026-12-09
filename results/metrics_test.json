@@ -1,0 +1,121 @@
+{
+ "keyword": {
+  "n": 2992,
+  "bounces": 103,
+  "ftr_rules_only": 0.9655748663101604,
+  "ftr": 0.9308155080213903,
+  "recall": 0.06796116504854369,
+  "precision": 0.0625,
+  "harm": 0.036344755970924195,
+  "flag_rate": 0.0374331550802139,
+  "ask_rate": 0.0,
+  "reroute_right_team": 0.14285714285714285,
+  "caught": 7,
+  "flags": 112,
+  "ci95": {
+   "recall": [
+    0.022,
+    0.119
+   ],
+   "precision": [
+    0.02,
+    0.109
+   ],
+   "harm": [
+    0.03,
+    0.043
+   ]
+  }
+ },
+ "logreg": {
+  "n": 2992,
+  "bounces": 103,
+  "ftr_rules_only": 0.9655748663101604,
+  "ftr": 0.9314839572192514,
+  "recall": 0.13592233009708737,
+  "precision": 0.11023622047244094,
+  "harm": 0.03911388023537556,
+  "flag_rate": 0.042446524064171126,
+  "ask_rate": 0.0,
+  "reroute_right_team": 0.7857142857142857,
+  "caught": 14,
+  "flags": 127,
+  "ci95": {
+   "recall": [
+    0.074,
+    0.208
+   ],
+   "precision": [
+    0.059,
+    0.169
+   ],
+   "harm": [
+    0.032,
+    0.046
+   ]
+  }
+ },
+ "plain": {
+  "n": 2992,
+  "bounces": 103,
+  "ftr_rules_only": 0.9655748663101604,
+  "ftr": 0.696524064171123,
+  "recall": 0.7475728155339806,
+  "precision": 0.08252947481243302,
+  "harm": 0.2962962962962963,
+  "flag_rate": 0.31183155080213903,
+  "ask_rate": 0.0,
+  "reroute_right_team": 0.6623376623376623,
+  "caught": 77,
+  "flags": 933,
+  "ci95": {
+   "recall": [
+    0.661,
+    0.833
+   ],
+   "precision": [
+    0.064,
+    0.101
+   ],
+   "harm": [
+    0.28,
+    0.313
+   ]
+  }
+ },
+ "agent": {
+  "n": 2992,
+  "bounces": 103,
+  "ftr_rules_only": 0.9655748663101604,
+  "ftr": 0.9428475935828877,
+  "recall": 0.3300970873786408,
+  "precision": 0.12099644128113879,
+  "harm": 0.03080650744202146,
+  "flag_rate": 0.09391711229946524,
+  "ask_rate": 0.05514705882352941,
+  "reroute_right_team": 0.7777777777777778,
+  "caught": 34,
+  "flags": 281,
+  "ci95": {
+   "recall": [
+    0.233,
+    0.426
+   ],
+   "precision": [
+    0.082,
+    0.162
+   ],
+   "harm": [
+    0.025,
+    0.037
+   ]
+  }
+ },
+ "checks": {
+  "Recall \u2265 40.0%": false,
+  "Precision \u2265 25.0%": false,
+  "Harm < 5.0%": true,
+  "Beats Keyword rules on first-time-right": true,
+  "Beats Plain AI model on first-time-right": true
+ }
+}
